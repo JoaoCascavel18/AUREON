@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from fractions import Fraction as F
-from .backtest import Strategy, _signal
+from .backtest import Strategy, _targets
 from .data import CandleSeries
 from .evaluation import _validated, dataset_digest
 from .engine import _decimal
@@ -99,13 +99,13 @@ def execute(series, strategy: Strategy, policy: ExecutionPolicy, *,
     adverse=(spread/2+slip)/10000
     qty=fees=impact=F(0)
     equity=[]
-    targets=[]
     attempts=[]
     bars=data.candles
+    targets=_targets(strategy,bars)
     for i,c in enumerate(bars):
         ref=F(c.close)
         if i:
-            desired=targets[-1]
+            desired=targets[i-1]
             side="BUY" if desired else "SELL"
             # No sell when flat, and no buy when literally no cash remains.
             if (desired and cash>0) or (not desired and qty>0):
@@ -147,7 +147,6 @@ def execute(series, strategy: Strategy, policy: ExecutionPolicy, *,
                 attempts.append(Attempt(bars[i-1].closed_at,c.closed_at,side,status,reason,
                                         ref,px,requested,filled,cap,commission,cost))
         equity.append(cash+qty*ref)
-        targets.append(_signal(strategy,bars[:i+1]))
     return ExecutionResult(strategy,policy,dataset_digest(data),
                            tuple(c.closed_at for c in bars),tuple(targets),
                            tuple(equity),cash,qty,fees,impact,tuple(attempts))

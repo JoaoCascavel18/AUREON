@@ -34,6 +34,33 @@ def _signal(strategy: Strategy, prefix: tuple) -> bool:
     total = sum((Fraction(c.close) for c in recent), Fraction(0))
     return Fraction(recent[-1].close) * strategy.window > total
 
+def _targets(strategy: Strategy, candles: tuple) -> tuple[bool,...]:
+    """Exact rolling SMA; each target uses only the current and earlier closes.
+
+    _signal remains the slow prefix reference for equivalence tests.
+    """
+    if strategy.name == "cash":
+        return (False,)*len(candles)
+    if strategy.name == "buy_hold":
+        return (True,)*len(candles)
+    if strategy.name != "sma" or type(strategy.window) is not int or strategy.window < 2:
+        raise ValueError("invalid built-in strategy")
+    from collections import deque
+    window=strategy.window
+    if len(candles)<window:
+        return (False,)*len(candles)
+    recent=deque()
+    total=Fraction(0)
+    targets=[]
+    for c in candles:
+        close=Fraction(c.close)
+        if len(recent)==window:
+            total-=recent.popleft()
+        recent.append(close)
+        total+=close
+        targets.append(len(recent)==window and close*window>total)
+    return tuple(targets)
+
 @dataclass(frozen=True)
 class TimedTrade:
     signal_at: datetime
@@ -70,7 +97,7 @@ def backtest(series: CandleSeries, strategy: Strategy, *,
     if not data.source.startswith("synthetic:") or not data.source.removeprefix("synthetic:").strip():
         raise ValueError("explicit synthetic: provenance label required")
     candles = data.candles
-    targets = tuple(_signal(strategy, candles[:i+1]) for i in range(len(candles)))
+    targets = _targets(strategy, candles)
     financial = simulate(tuple(c.close for c in candles), targets,
                          initial_cash=initial_cash, fee_rate=fee_rate)
     times = tuple(c.closed_at for c in candles)
