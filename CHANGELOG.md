@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-alpha.1 — unreleased
+## 0.1.0-alpha.1 — published 2026-11-28
 
 - Single-asset long/cash reference accounting and next-close execution.
 - Strict synthetic OHLCV validation; cash, buy-and-hold and SMA strategies.
@@ -11,4 +11,4 @@
 - Offline HTML/SVG research reports.
 - Standard-library tests and examples.
 
-Known limitations: no authenticated real-market inputs or timing; no real prospective runtime; no realistic order-book model; A08 not integrated into A05–A07; no empirical profitability claims. MIT license selected. Publication approval and hosted CI validation remain pending.
+Known limitations: no authenticated real-market inputs or timing; no real prospective runtime; no realistic order-book model; A08 not integrated into A05–A07; no empirical profitability claims. MIT license. The initial release is public and hosted CI passed on Python 3.11–3.14.

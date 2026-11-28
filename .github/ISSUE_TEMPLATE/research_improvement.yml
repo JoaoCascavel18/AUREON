@@ -1,0 +1,22 @@
+name: Research improvement
+description: Propose a reproducibility, numerical, statistical, or documentation improvement.
+title: "[Research]: "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Research objective and scope
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Proposed method, assumptions, and limitations
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Synthetic tests or acceptance criteria
+    validations:
+      required: true
