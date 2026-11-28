@@ -18,3 +18,25 @@ Reproduce with PYTHONPATH=src python3 examples/performance_benchmark.py from the
 Replay optimization, resource limits and larger horizons are not part of this increment. Existing replay limits are preserved.
 
 Read-only external-model review found no active defect for valid inputs. Added defensive rejection of malformed strategy names/windows and an exact large-window comparison at 2,048 bars.
+
+## Increment 2 — single-pass receipt reconstruction
+
+The A08 batch simulator and synthetic receipt replay now share a single private exact ledger iterator. Replay validates the input chronology and each candle before calculating the full sequence. The prior per-prefix replay remains represented in regression tests: complete receipt equality, including hashes, is checked for multiple strategies and randomized fixtures. The existing independent arithmetic reconciliation and caller-held anchor requirements remain unchanged. The batch comparison now shares the ledger iterator, so it is a consistency check, not an independent execution implementation.
+
+Each reconstruction is O(n) ledger steps (excluding numeric bit complexity); repeated append still reconstructs and verifies prefixes, with O(n²) total ledger steps over a whole chain. There is no persistent cache, trusted clock or durable journal.
+
+Benchmark on the development VM, 64 synthetic observations, SMA8, seed 12028, identical parameters:
+
+| Metric | Baseline 22605a7 | Optimized |
+|---|---:|---:|
+| Complete sequential append chain (seconds) | 3.780760 | 0.382116 |
+| Complete verification, median of three (seconds) | 0.085977 | 0.007427 |
+| Verification peak Python allocation bytes | 200789 | 71650 |
+
+Final head unchanged: b29648566e0265eef9ef0b0957fcd3f88e00a389c3377b340a4090e9c11b6e26.
+
+The bounded replay horizon is raised to 256 bars; the 256-bar sequential append chain was executed in 7.442484 seconds, verification median 0.033818 seconds, peak Python allocations 361415 bytes. The 257-bar plan is rejected. Measurements are specific to this fixture and machine, not process RSS or guarantees of real-time throughput. Reproduce using PYTHONPATH=src python3 examples/replay_benchmark.py --bars 64 or --bars 256. The baseline uses the same script at 64 bars.
+
+All 153 regression tests passed locally after the change. Synthetic data only.
+
+Read-only model review conditionally supported the expanded horizon; it overlapped the horizon edit, so the final candidate is verified by local regressions, not a second complete external review. Added a 255-window / 256-bar differential check and midchain tampering rejection.

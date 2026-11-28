@@ -61,7 +61,7 @@ class ReplayTests(unittest.TestCase):
     def test_horizon_bound(self):
         from test_liquidity import series
         with self.assertRaises(ValueError):
-            freeze_liquidity_plan(series([10]*65,[10]*65),Strategy("sma",2),policy())
+            freeze_liquidity_plan(series([10]*257,[10]*257),Strategy("sma",2),policy())
 
     def test_arithmetic_reconciliation(self):
         r=self.records()

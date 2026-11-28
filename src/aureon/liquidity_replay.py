@@ -8,10 +8,10 @@ from .engine import _decimal
 from .data import Candle, CandleSeries, validate_candles
 from .evaluation import _hash, _decimal_text, _interval_us, dataset_digest
 from .integrated import ENGINE_ID, _series, _policy, _cash, _policy_payload, _ratio, compare_liquidity
-from .liquidity import Attempt, ExecutionPolicy, ExecutionResult, execute
+from .liquidity import Attempt, ExecutionPolicy, ExecutionResult, _ledger_steps
 from .prospective import _is_digest, _utc_datetime
 
-MAX_REPLAY_BARS=64
+MAX_REPLAY_BARS=256
 
 @dataclass(frozen=True)
 class LiquidityPlan:
@@ -110,9 +110,9 @@ def _replay(p,observations):
         if not _utc_datetime(t) or t!=c.closed_at:
             raise ValueError("canonical UTC modeled arrival exactly at close required")
         bars.append(c)
-        r=execute(CandleSeries(p.instrument,p.source,p.interval,tuple(bars)),p.strategy,p.policy,initial_cash=p.initial_cash)
-        receipt=LiquidityReceipt(i,c,t,r.targets[-1],r.equity[-1],r.cash,r.quantity,
-                                 r.fees,r.price_impact_cost,tuple(a for a in r.attempts if a.fill_at==t),prev,"")
+    for i,(c,step) in enumerate(zip(bars,_ledger_steps(tuple(bars),p.strategy,p.policy,p.initial_cash),strict=True)):
+        receipt=LiquidityReceipt(i,c,c.closed_at,step.target,step.equity,step.cash,step.quantity,
+                                 step.fees,step.price_impact_cost,() if step.attempt is None else (step.attempt,),prev,"")
         receipt=replace(receipt,digest=_receipt_hash(receipt))
         receipts.append(receipt);prev=receipt.digest
     return tuple(receipts)
