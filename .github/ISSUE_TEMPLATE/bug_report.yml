@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible defect using synthetic inputs.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: defect
+    attributes:
+      label: Observed and expected behavior
+      description: Explain the issue and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal synthetic reproducer
+      description: Include version, Python version, and commands. Do not include secrets or private data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Test output or supporting evidence
