@@ -1,0 +1,9 @@
+# A03/A04 — Timestamped backtest prototype
+
+The interface revalidates A02 CandleSeries inputs. Built-in cash, buy-and-hold and SMA strategies receive only the prefix through the current closed candle. SMA uses an exact rational comparison to its trailing mean, stays in cash during warm-up, and treats equality as cash. There is no arbitrary external callback interface. Every fill records the signal and fill timestamps; the final target and whether it differs from the current holding are exposed but no further fill is executed.
+
+All comparators start with the same cash, fee rate and execution rule. Buy-and-hold submits a long target at the first close and buys at the second close. Equity is marked at the close, not net liquidation value. No forced terminal liquidation. Ledger consistency is checked using rational arithmetic reconstructed from emitted fills; this is not an independent execution model.
+
+A timestamp is a modeled close, not proof of actual data arrival. The next-close fill is a hypothetical price, not a liquidity guarantee. The prototype is deliberately limited to synthetic experiments and a single asset; prefix slicing is quadratic and is not intended for large datasets. No real data, real funds, exchange API, parameter selection, or empirical performance claims.
+
+Backtest admission requires an explicit synthetic: source label with a nonempty suffix; this is a convention, not a proof of synthetic origin. Instrument, source and interval are retained. The validator shares the engine numeric domain and checks the UTC epoch grid before any SMA Fraction conversion. The model invests the available cash, uses fractional quantities, adds fees on buys and subtracts them on sells; fee rate is in [0,1). Zero volume is accepted. No exchange tick, lot or minimum notional model exists. Numeric input is limited to 28 significant digits, exponent within ±28, and nonzero adjusted magnitude within ±24.

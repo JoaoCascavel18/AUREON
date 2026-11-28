@@ -1,0 +1,10 @@
+# A05 — Chronological evaluation prototype
+
+Training and holdout are separate inputs. Selection ranks a fixed, unique set of SMA windows by terminal **marked** training equity, using identical starting cash and proportional fees. Exact ties choose the smallest window. This objective is intentionally simple, not risk-adjusted and not a recommendation.
+
+A frozen selection stores all candidate scores, parameters, training count, last close and deterministic SHA-256 digests of canonical training data and selection metadata. Holdout starts exactly at the training closing boundary; overlap, gaps, changed metadata and insufficient windows are rejected. The holdout is never used to rerank the candidates. A digest identifies content and detects accidental modification; it is not a trusted timestamp, signature, access-control mechanism or proof the researcher has not inspected future data.
+
+The expanding walk-forward routine uses nonoverlapping full evaluation blocks. Previous evaluation blocks may enter subsequent training. Any incomplete tail is explicitly counted and unused. This is not an untouched final holdout: reserve one externally and supply it only after selection is frozen. Every fold begins with fresh cash and a new strategy state; warm-up occurs entirely inside the evaluation fold, without free positions or training-period trades. Results are per-fold, not compounded and not a continuous portfolio. Cash and buy-and-hold follow identical execution assumptions but do not require SMA warm-up. Fills occur at the next modeled close.
+
+Synthetic data only, no real data, real funds, exchanges or claims of performance. The source label is declarative; actual availability, provenance, independent preregistration, risk metrics, slippage, exchange ticks/lots and efficient large-series execution remain open.
+Selection admission also checks sorted unique candidates, finite nonnegative scores and that the chosen strategy is the declared ranking winner. This does not rederive scores from training data; a coherently fabricated plan can still pass. Independent preregistration is required for genuine holdout integrity.
