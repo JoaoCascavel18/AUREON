@@ -5,6 +5,7 @@ from decimal import Decimal
 from fractions import Fraction
 from .data import CandleSeries, validate_candles
 from .engine import Result, Trade, simulate
+from .strategies import NAMES, MAX_NEW_WINDOW, targets as _extended_targets
 
 @dataclass(frozen=True)
 class Strategy:
@@ -12,21 +13,26 @@ class Strategy:
     window: int = 0
 
     def __post_init__(self):
-        if self.name not in ("cash", "buy_hold", "sma"):
+        if type(self.name) is not str or self.name not in ("cash", "buy_hold", "sma", *NAMES):
             raise ValueError("unknown built-in strategy")
         if type(self.window) is not int:
             raise TypeError("integer window required")
         if self.name == "sma":
             if self.window < 2:
                 raise ValueError("SMA window must be >= 2")
+        elif self.name in NAMES:
+            if not 2<=self.window<=MAX_NEW_WINDOW:
+                raise ValueError("strategy window outside [2,512]")
         elif self.window != 0:
-            raise ValueError("window only applies to SMA")
+            raise ValueError("window only applies to windowed strategies")
 
 def _signal(strategy: Strategy, prefix: tuple) -> bool:
     if strategy.name == "cash":
         return False
     if strategy.name == "buy_hold":
         return True
+    if strategy.name in NAMES:
+        return _extended_targets(strategy.name,strategy.window,prefix)[-1] if prefix else False
     if len(prefix) < strategy.window:
         return False
     recent = prefix[-strategy.window:]
@@ -43,6 +49,8 @@ def _targets(strategy: Strategy, candles: tuple) -> tuple[bool,...]:
         return (False,)*len(candles)
     if strategy.name == "buy_hold":
         return (True,)*len(candles)
+    if strategy.name in NAMES:
+        return _extended_targets(strategy.name,strategy.window,candles)
     if strategy.name != "sma" or type(strategy.window) is not int or strategy.window < 2:
         raise ValueError("invalid built-in strategy")
     from collections import deque

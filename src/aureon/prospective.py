@@ -6,6 +6,7 @@ from fractions import Fraction
 import re
 from .data import Candle, CandleSeries, validate_candles
 from .engine import _decimal, Trade
+from .strategies import NAMES, SEMANTICS_VERSION
 from .backtest import Strategy, backtest, compare
 from .evaluation import _validated, _hash, _decimal_text, _interval_us, dataset_digest
 
@@ -25,13 +26,16 @@ class Plan:
     digest: str
 
 def _plan_digest(p):
-    return _hash({"schema":"aureon-synthetic-prospective-v1",
+    payload={"schema":"aureon-synthetic-prospective-v1",
                   "strategy":[p.strategy.name,p.strategy.window],
                   "instrument":p.instrument,"source":p.source,
                   "interval_us":_interval_us(p.interval),"start":p.start.isoformat(),
                   "horizon":p.horizon,"cash":_decimal_text(p.initial_cash),
                   "fee":_decimal_text(p.fee_rate),"history":p.historical_digest,
-                  "policy":"fresh_cash;next_close;modeled_arrival_at_close;no_compounding"})
+                  "policy":"fresh_cash;next_close;modeled_arrival_at_close;no_compounding"}
+    if p.strategy.name in NAMES:
+        payload["strategy_semantics"]=SEMANTICS_VERSION
+    return _hash(payload)
 
 def freeze_plan(history: CandleSeries, strategy: Strategy, *,
                 initial_cash="1000", fee_rate="0.001") -> Plan:

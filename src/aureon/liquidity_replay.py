@@ -3,6 +3,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from fractions import Fraction
+from .strategies import NAMES, SEMANTICS_VERSION
 from .backtest import Strategy
 from .engine import _decimal
 from .data import Candle, CandleSeries, validate_candles
@@ -28,12 +29,15 @@ class LiquidityPlan:
     digest: str
 
 def _plan_hash(p):
-    return _hash({"schema":"aureon-a08-plan-v1","engine":p.engine,
+    payload={"schema":"aureon-a08-plan-v1","engine":p.engine,
                   "strategy":[p.strategy.name,p.strategy.window],
                   "policy":_policy_payload(p.policy),"capital":_decimal_text(p.initial_cash),
                   "instrument":p.instrument,"source":p.source,"interval":_interval_us(p.interval),
                   "start":p.start.isoformat(),"horizon":p.horizon,"history":p.historical_digest,
-                  "semantics":"fresh_cash;next_close;modeled_arrival_at_close;no_warmup"})
+                  "semantics":"fresh_cash;next_close;modeled_arrival_at_close;no_warmup"}
+    if p.strategy.name in NAMES:
+        payload["strategy_semantics"]=SEMANTICS_VERSION
+    return _hash(payload)
 
 def freeze_liquidity_plan(history,strategy,policy,*,initial_cash="1000"):
     h=_series(history)
