@@ -2,7 +2,7 @@
 from collections import deque
 from fractions import Fraction as F
 
-NAMES=("ema","rsi","donchian","momentum","mean_reversion")
+NAMES=("ema","rsi","donchian","momentum","mean_reversion","vol_trend")
 SEMANTICS_VERSION="aureon-extended-targets-v1"
 MAX_NEW_WINDOW=512
 MAX_NEW_BARS=2048
@@ -13,6 +13,9 @@ def targets(name,window,bars):
         raise ValueError("invalid strategy or window")
     if len(bars)>MAX_NEW_BARS:
         raise ValueError("new-strategy reference horizon exceeds 2048 bars")
+    if name=="vol_trend":
+        from .regimes import _regimes
+        return tuple(x=="uptrend" for x in _regimes(bars,window))
     out=[]; prices=deque(); total=F(0); ema=None
     gains=deque(); up=down=F(0); prev=None; held=False
     highs=deque(); lows=deque()

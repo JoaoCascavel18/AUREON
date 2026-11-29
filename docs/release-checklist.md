@@ -14,3 +14,7 @@ Required before first public push:
 After first push, verify hosted CI on all declared Python versions. Do not describe CI as passing before actual hosted results. Keep releases and tags separate from initial publication; no package registry publication is authorized.
 
 The project is a synthetic research prototype, not a trading system. Actual market provenance, execution calibration, independent preregistration, final integrated A08 evaluation, and review of last corrections remain open.
+
+# 0.2.0-alpha.1 candidate gate
+
+The original public alpha is retained. The next candidate is built and validated locally only. Review exact tracked contents, tests, synthetic examples, wheel and source distribution; install in an isolated environment without dependencies; verify SHA-256 and license metadata. Hosted CI on Python 3.11–3.14, final independent review and explicit maintainer publication authorization remain required. Do not tag, merge, publish packages, or push directly to main before authorization. No data downloads or real market admission are included.

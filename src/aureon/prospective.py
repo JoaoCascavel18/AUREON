@@ -44,7 +44,7 @@ def freeze_plan(history: CandleSeries, strategy: Strategy, *,
     if type(strategy) is not Strategy:
         raise TypeError("built-in strategy required")
     n=len(h.candles)
-    if not max(2,strategy.window+1) <= n <= MAX_BARS:
+    if not max(2,strategy.window+(2 if strategy.name=="vol_trend" else 1)) <= n <= MAX_BARS:
         raise ValueError("unsupported reference horizon")
     cash,rate=_decimal(initial_cash),_decimal(fee_rate)
     if cash <= 0 or not 0 <= rate < 1:
@@ -65,7 +65,7 @@ def _check_plan(p, expected_digest):
     if type(p.strategy) is not Strategy or type(p.horizon) is not int:
         raise ValueError("invalid plan types")
     Strategy(p.strategy.name,p.strategy.window)
-    if not max(2,p.strategy.window+1) <= p.horizon <= MAX_BARS:
+    if not max(2,p.strategy.window+(2 if p.strategy.name=="vol_trend" else 1)) <= p.horizon <= MAX_BARS:
         raise ValueError("invalid horizon")
     if not _utc_datetime(p.start) or type(p.interval) is not timedelta or p.interval <= timedelta(0):
         raise ValueError("invalid plan chronology")

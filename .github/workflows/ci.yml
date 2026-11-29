@@ -42,3 +42,9 @@ jobs:
           for f in examples/*_demo.py; do
             python "$f"
           done
+      - name: Build and verify installable wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir "${RUNNER_TEMP}/aureon-wheel" .
+          python -m venv "${RUNNER_TEMP}/aureon-smoke"
+          "${RUNNER_TEMP}/aureon-smoke/bin/python" -m pip install --no-index --no-deps "${RUNNER_TEMP}"/aureon-wheel/*.whl
+          "${RUNNER_TEMP}/aureon-smoke/bin/python" -c 'from aureon import simulate; from aureon.family import select_family; from aureon.research_report import render_research_report; from aureon.archive_zip import verify_provider_zip; assert simulate([100, 101], [False, False]).equity[-1] == 1000'

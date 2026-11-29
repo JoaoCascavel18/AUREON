@@ -44,7 +44,7 @@ def freeze_liquidity_plan(history,strategy,policy,*,initial_cash="1000"):
     if type(strategy) is not Strategy:
         raise TypeError("Strategy required")
     st=Strategy(strategy.name,strategy.window)
-    if not max(2,st.window+1)<=len(h.candles)<=MAX_REPLAY_BARS:
+    if not max(2,st.window+(2 if st.name=="vol_trend" else 1))<=len(h.candles)<=MAX_REPLAY_BARS:
         raise ValueError("unsupported replay horizon")
     p=LiquidityPlan(ENGINE_ID,st,_policy(policy),_cash(initial_cash),h.instrument,h.source,
                     h.interval,h.candles[-1].closed_at,len(h.candles),dataset_digest(h),"")
@@ -56,7 +56,7 @@ def _check(p,anchor):
     if type(p.strategy) is not Strategy or type(p.horizon) is not int:
         raise ValueError("invalid strategy or horizon")
     Strategy(p.strategy.name,p.strategy.window)
-    if not max(2,p.strategy.window+1)<=p.horizon<=MAX_REPLAY_BARS:
+    if not max(2,p.strategy.window+(2 if p.strategy.name=="vol_trend" else 1))<=p.horizon<=MAX_REPLAY_BARS:
         raise ValueError("invalid horizon")
     if type(p.initial_cash) is not Decimal or _cash(p.initial_cash)!=p.initial_cash:
         raise ValueError("invalid capital")
