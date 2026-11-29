@@ -41,8 +41,9 @@ def simulate_portfolio(sleeves,policy,*,quote_unit):
     items.sort(key=lambda x:x[0].instrument)
     names=tuple(s.instrument for s,_,_ in items)
     if len(set(names))!=len(names):raise ValueError("duplicate instrument")
-    times=tuple(c.closed_at for c in items[0][0].candles)
-    if any(tuple(c.closed_at for c in s.candles)!=times or s.interval!=items[0][0].interval for s,_,_ in items):
+    grid=tuple((c.opened_at,c.closed_at) for c in items[0][0].candles)
+    times=tuple(b for _,b in grid)
+    if any(tuple((c.opened_at,c.closed_at) for c in s.candles)!=grid or s.interval!=items[0][0].interval for s,_,_ in items):
         raise ValueError("unaligned sleeves")
     runs=tuple(execute(s,st,p,initial_cash=cash) for s,st,cash in items)
     eq=tuple(sum(x,F(0)) for x in zip(*(r.equity for r in runs),strict=True))

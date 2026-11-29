@@ -9,7 +9,7 @@
 - Added separately funded multi-asset sleeves, descriptive regime labels, fixed cost stress and paired bootstrap, and an integrated offline dashboard.
 - Expanded packaging checks and synthetic regression coverage.
 
-No actual market data acquisition, live runtime, authenticated market availability, redistribution rights verification, shared-cash rebalancing or empirical performance claims. Hosted CI and maintainer publication review remain pending.
+Small real provider samples validated locally in quarantine (Binance Vision and Alpha Vantage demo); no third-party data distributed. No live runtime, authenticated market availability, broad redistribution rights verification, shared-cash rebalancing or empirical performance claims. Hosted CI and maintainer publication review remain pending.
 
 ## 0.1.0-alpha.1 — published 2026-11-28
 

@@ -11,6 +11,8 @@ from .liquidity import execute,ExecutionPolicy,ExecutionResult
 from .prospective import _is_digest,_utc_datetime
 
 def drawdown(equity):
+    if type(equity) is not tuple or not equity or any(type(x) is not F or x<=0 for x in equity):
+        raise ValueError("positive rational equity tuple required")
     peak=equity[0]; dd=F(0)
     for x in equity:
         peak=max(peak,x);dd=max(dd,1-x/peak)

@@ -111,7 +111,7 @@ The [initial release](https://github.com/JoaoCascavel18/AUREON/releases/tag/v0.1
 
 ## Scientific boundaries
 
-- All current fixtures are synthetic. Historical-format archives are offline and quarantined; no real supplier records have been validated. Labels and hashes do not authenticate data origin or actual arrival times.
+- All current fixtures are synthetic. Historical-format archives are offline and quarantined. Small Binance Vision and Alpha Vantage demo files have passed local parser validation; no third-party records are included in this repository. Labels and hashes do not authenticate data origin or actual arrival times.
 - Execution prices and volume constraints are modeled, not empirically calibrated.
 - Walk-forward folds reset cash and strategy state independently.
 - The prospective auditor replays synthetic observations; it is not a persistent real-time capture service.

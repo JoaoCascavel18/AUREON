@@ -3,7 +3,8 @@ from hashlib import sha256
 from base64 import b64encode
 from collections import Counter
 from .family import walk_forward_family,drawdown
-from .portfolio import simulate_portfolio
+from .portfolio import Sleeve,simulate_portfolio
+from .data import CandleSeries
 from .regimes import classify_regimes
 from .robustness import stress_strategy
 from .report import _table,_chart,_fmt
@@ -13,6 +14,17 @@ def render_research_report(series,candidates,policy,sleeves,stress_policies,*,tr
     if type(evaluation_count) is not int or evaluation_count<21:
         raise ValueError("dashboard bootstrap requires at least 21 evaluation bars")
     from .integrated import _series
+    def check_metadata(s):
+        if type(s) is not CandleSeries:
+            raise TypeError("CandleSeries required")
+        if any(type(x) is not str or len(x)>256 for x in (s.instrument,s.source)):
+            raise ValueError("report metadata exceeds reference limits")
+    check_metadata(series)
+    if type(sleeves) is not tuple or not 1<=len(sleeves)<=8:
+        raise ValueError("one to eight sleeves required")
+    for sleeve in sleeves:
+        if type(sleeve) is not Sleeve:raise TypeError("Sleeve required")
+        check_metadata(sleeve.series)
     series=_series(series)
     folds,tail=walk_forward_family(series,candidates,policy,training_count=training_count,
                                   evaluation_count=evaluation_count,initial_cash=initial_cash)
@@ -40,12 +52,12 @@ def render_research_report(series,candidates,policy,sleeves,stress_policies,*,tr
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<meta http-equiv="Content-Security-Policy" content="'+csp+'"><title>AUREON research dashboard</title><style>'+css+'</style></head>'
             '<body><main><header><h1>AUREON research dashboard</h1><p><strong>SYNTHETIC ONLY.</strong> Separate experiments; not empirical evidence or investment advice.</p></header>'
-            +section("Multi-family walk-forward",'<p>Independent cash resets. Unused tail: '+str(tail)+'.</p>'+_table(("Fold","Winner","Window","Final equity","Cash","Buy & hold","Selection hash","Holdout hash"),fold_rows))
+            +section("Multi-family walk-forward",'<p>Independent cash and indicator-state resets; no training warm-up. Unused tail: '+str(tail)+'.</p>'+_table(("Fold","Winner","Window","Final equity","Cash","Buy & hold","Selection hash","Holdout hash"),fold_rows))
             +section("Fixed independent portfolio sleeves",_table(("Instrument","Strategy","Initial cash","Final equity","Fees","Data hash"),p_rows)
                      +_chart([("Aggregate marked equity",portfolio.equity)],"Aggregate sleeve equity")
                      +_table(("Field","Value"),[("Declared common quote unit",portfolio.quote_unit),("Portfolio digest",portfolio.digest),("Regime window",regime_window),
                       ("Drawdown",_fmt(drawdown(portfolio.equity),percent=True)),("Exact final equity",str(portfolio.equity[-1]))]))
-            +section("Regime diagnostics",_table(("Regime","Bars"),sorted(counts.items())))
+            +section("Regime diagnostics (whole series)",_table(("Regime","Bars"),sorted(counts.items())))
             +section("Frozen last-fold winner: cost and resampling stress",_table(("Fee","Spread bps","Slippage bps","Participation","Final equity","Drawdown","FULL","PARTIAL","NO_FILL","Mean paired return difference","95% lower","95% upper"),stress_rows)
                      +'<p>Paired circular block bootstrap, 400 resamples; descriptive per-period arithmetic return difference versus buy & hold, not a probability of profit. No selection adjustment.</p>')
             +section("Limits","<p>Fixed sleeves have no shared cash, FX or rebalancing. Regimes use a fixed uncalibrated per-bar threshold. Historical provider archives remain quarantined. No authenticated provenance, trusted arrival, independent preregistration or actual market execution. No script or external resources.</p>")

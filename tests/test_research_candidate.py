@@ -125,3 +125,24 @@ class CandidateTests(unittest.TestCase):
         Parser().feed(html)
         with self.assertRaises(ValueError):
             render_research_report(self.s,self.cs,self.p,self.sleeves,(self.p,),training_count=48,evaluation_count=20,regime_window=4,quote_unit="SYNTH")
+
+    def test_drawdown_domain(self):
+        for values in ((),(F(0),),(F(1),F(-1)),(1,2),[F(1)]):
+            with self.assertRaises(ValueError):drawdown(values)
+        self.assertEqual(drawdown((F(100),F(120),F(90),F(150))),F(1,4))
+
+    def test_dashboard_synthetic_gate_and_metadata(self):
+        kwargs=dict(training_count=48,evaluation_count=24,regime_window=4,quote_unit="SYNTH")
+        for bad in (replace(self.s,source="historical:provider"),replace(self.s,instrument="x"*257)):
+            with self.assertRaises(ValueError):
+                render_research_report(bad,self.cs,self.p,self.sleeves,(self.p,),**kwargs)
+        for bad in (replace(self.sleeves[0].series,source="historical:provider"),
+                    replace(self.sleeves[0].series,instrument="x"*257)):
+            sleeves=(replace(self.sleeves[0],series=bad),self.sleeves[1])
+            with self.assertRaises(ValueError):
+                render_research_report(self.s,self.cs,self.p,sleeves,(self.p,),**kwargs)
+
+    def test_stress_strategy_types(self):
+        with self.assertRaises(TypeError):stress_strategy(self.h,"sma",(self.p,))
+        s=Strategy("cash");object.__setattr__(s,"window",4)
+        with self.assertRaises(ValueError):stress_strategy(self.h,s,(self.p,))

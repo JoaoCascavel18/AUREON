@@ -23,7 +23,7 @@ Implemented in the bounded synthetic reference scope (not an empirical validatio
 
 ## Open research and engineering work
 
-- [ ] Verify actual provider records, applicable terms and authenticated provenance; do not redistribute unauthorized market data.
+- [ ] Extend the completed small-sample Binance and Alpha Vantage demo checks to other files/providers (including Kraken), confirm applicable terms and authenticated provenance; do not redistribute unauthorized market data.
 - [ ] Implement point-in-time data availability, exchange calendars and corporate-action revision handling before historical financial admission.
 - [ ] Implement independently preserved preregistration anchors and restart-safe journals.
 - [ ] Investigate shared-cash allocation, rebalancing, realistic execution, selection bias, multiple testing and robust empirical evaluation.

@@ -17,6 +17,8 @@ class StressCase:
     paired: object
 
 def stress_strategy(series,strategy,policies,*,initial_cash="1000",block_length=3,resamples=400,seed=20261129):
+    if type(strategy) is not Strategy:raise TypeError("built-in Strategy required")
+    strategy=Strategy(strategy.name,strategy.window)
     s=_series(series);cash=_cash(initial_cash)
     if type(policies) is not tuple or not 1<=len(policies)<=8:raise ValueError("one to eight policies required")
     cases=[]
