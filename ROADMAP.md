@@ -1,30 +1,32 @@
 # AUREON research roadmap
 
-This is a proposed technical roadmap, not a release schedule or a claim that the work is complete.
+## Local candidate: 0.2.0-alpha.1
 
-## Baseline: v0.1.0-alpha.1
+Implemented in the bounded synthetic reference scope (not an empirical validation):
+- A11 integrated liquidity evaluation, metrics, receipt replay and reports.
+- A12 exact rolling signals and single-pass receipt reconstruction.
+- A13 canonical synthetic provenance.
+- A14 offline archive and provider-format parsers, ZIP preservation and explicit calendar/availability diagnostics; no financial admission of real historical data.
+- A15 fixed causal strategy library and chronological multi-family selection.
+- A16 independent fixed-capital sleeves in a declared common quote unit.
+- A17 descriptive causal regime labels.
+- A18 fixed execution stress and paired circular block bootstrap.
+- A19 offline integrated research dashboard.
+- A20 local packaging and release preparation.
 
-The public alpha contains synthetic reference implementations A01–A10, 108 unit tests and seven executable examples. CI passed on four Python versions. The release is not production-ready.
+## Release gate
 
-## Next milestone: stronger synthetic reproducibility
+- [ ] Independent final review of candidate code, scientific assumptions, licenses and documentation.
+- [ ] Maintainer authorizes publication and opens a pull request.
+- [ ] Hosted CI passes on Python 3.11–3.14.
+- [ ] Merge and create a tagged prerelease.
 
-- [ ] Integrate the A08 alternative execution model with A05 chronological evaluation and A06 synthetic replay, using explicit engine identifiers and matched baseline assumptions.
-- [ ] Extend A07 metrics to exact-rational A08 outputs with bounded numeric conversions.
-- [ ] Add independent execution fixtures and adversarial tests for partial exits, residual positions and fee/capacity changes.
-- [ ] Extend A09 reports to include holdout, walk-forward and receipt-audit outputs.
-- [ ] Improve input/resource bounds and prefix replay performance without changing accounting semantics.
-- [ ] Expand packaging checks and verify release artifacts in CI.
+## Open research and engineering work
 
-## Later: evidence quality and research methodology
+- [ ] Extend the completed small-sample Binance and Alpha Vantage demo checks to other files/providers (including Kraken), confirm applicable terms and authenticated provenance; do not redistribute unauthorized market data.
+- [ ] Implement point-in-time data availability, exchange calendars and corporate-action revision handling before historical financial admission.
+- [ ] Implement independently preserved preregistration anchors and restart-safe journals.
+- [ ] Investigate shared-cash allocation, rebalancing, realistic execution, selection bias, multiple testing and robust empirical evaluation.
+- [ ] Obtain independent scientific and security review.
 
-- [ ] Define immutable data manifests, source provenance and modeled versus actual availability.
-- [ ] Design independently preserved preregistration anchors and restart-safe journals.
-- [ ] Add session calendars, unit conventions and missing-data policies.
-- [ ] Evaluate statistical robustness, selection bias and sensitivity to modeling choices.
-- [ ] Consider legally redistributable public-market datasets only after documented review of data rights, provenance and timing.
-
-## Contribution entry points
-
-Small reproducible tests, independent arithmetic verification, documentation, report accessibility and resource-boundary checks are appropriate first contributions. Discuss larger architectural changes before implementation.
-
-No real-fund execution, exchange credentials, investment recommendations or claims of profitability are planned for this synthetic research milestone.
+No real-fund execution, credentials, investment recommendations or claims of profitability are planned for this research alpha.

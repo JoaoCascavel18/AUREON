@@ -72,7 +72,9 @@ def analyze(result: BacktestResult, *, periods_per_year: int | None=None) -> Ris
     """
     if periods_per_year is not None and (type(periods_per_year) is not int or not 1<=periods_per_year<=10**7):
         raise ValueError("periods_per_year must be a positive bounded integer")
-    eq=_equity(result)
+    return _analyze_equity(_equity(result),periods_per_year)
+
+def _analyze_equity(eq,periods_per_year):
     rs=_returns(eq)
     peak=eq[0]
     dd=Fraction(0)
@@ -144,6 +146,10 @@ def paired_bootstrap(candidate: BacktestResult, benchmark: BacktestResult, *,
     _returns(b)
     # Subtract exact ratios per observation before converting; no cross-period rational sum.
     d=tuple(_finite(a1/a0-b1/b0) for a0,a1,b0,b1 in zip(a,a[1:],b,b[1:]))
+    return _bootstrap_differences(d,block_length,resamples,confidence,seed)
+
+def _bootstrap_differences(d,block_length,resamples,confidence,seed):
+    n=len(d)
     rng=Random(seed)
     means=[]
     for _ in range(resamples):
@@ -161,3 +167,60 @@ def paired_bootstrap(candidate: BacktestResult, benchmark: BacktestResult, *,
     alpha=(1-confidence)/2
     return PairedInterval(n,_finite(fmean(d)),quantile(alpha),quantile(1-alpha),
                           confidence,block_length,resamples,seed,python_version())
+
+def _liquidity_equity(result):
+    from .liquidity import ExecutionResult, ExecutionPolicy
+    if type(result) is not ExecutionResult:
+        raise TypeError("ExecutionResult required")
+    if type(result.policy) is not ExecutionPolicy:
+        raise ValueError("invalid execution policy")
+    ExecutionPolicy(**vars(result.policy))
+    import re
+    if type(result.data_digest) is not str or not re.fullmatch(r"[0-9a-f]{64}",result.data_digest):
+        raise ValueError("invalid data digest")
+    eq,ts=result.equity,result.timestamps
+    if type(eq) is not tuple or type(ts) is not tuple or not 1<=len(eq)<=MAX_POINTS or len(eq)!=len(ts):
+        raise ValueError("invalid equity/timestamp lengths")
+    if any(type(t) is not datetime or t.tzinfo is not timezone.utc or t.fold!=0 for t in ts):
+        raise ValueError("canonical UTC timestamps required")
+    if len(ts)>1:
+        dt=ts[1]-ts[0]
+        if dt<=timedelta(0) or any(b-a!=dt for a,b in zip(ts,ts[1:])):
+            raise ValueError("noncontiguous timestamps")
+    if any(type(x) is not Fraction or x<=0 or max(x.numerator.bit_length(),x.denominator.bit_length())>8192 for x in eq):
+        raise ValueError("positive bounded rational equity required")
+    return eq
+
+def analyze_liquidity(result, *, periods_per_year=None):
+    """A08 metrics; preserve rational marks until the shared metric boundary."""
+    if periods_per_year is not None and (type(periods_per_year) is not int or not 1<=periods_per_year<=10**7):
+        raise ValueError("periods_per_year must be a positive bounded integer")
+    return _analyze_equity(_liquidity_equity(result),periods_per_year)
+
+def paired_bootstrap_liquidity(candidate,benchmark,*,block_length,resamples=1000,
+                               confidence=0.95,seed=20261128):
+    """Paired A08 interval, requiring matching declared data and cost assumptions."""
+    from .liquidity import ExecutionResult
+    if type(candidate) is not ExecutionResult or type(benchmark) is not ExecutionResult:
+        raise TypeError("ExecutionResult required")
+    if type(candidate.timestamps) is not tuple or type(benchmark.timestamps) is not tuple:
+        raise ValueError("invalid timestamps")
+    n=len(candidate.timestamps)-1
+    if n<20 or n>=MAX_POINTS or len(benchmark.timestamps)!=n+1:
+        raise ValueError("invalid paired sample size")
+    if type(block_length) is not int or not 2<=block_length<=n//2:
+        raise ValueError("invalid block length")
+    if type(resamples) is not int or not 200<=resamples<=10000 or n*resamples>MAX_BOOTSTRAP_DRAWS:
+        raise ValueError("bootstrap work outside reference limits")
+    if type(confidence) is not float or not 0.5<=confidence<1 or resamples*(1-confidence)/2+1e-12<10:
+        raise ValueError("invalid confidence or tail resolution")
+    if type(seed) is not int or not 0<=seed<2**64:
+        raise ValueError("unsigned 64-bit seed required")
+    a,b=_liquidity_equity(candidate),_liquidity_equity(benchmark)
+    if (candidate.data_digest!=benchmark.data_digest or candidate.policy!=benchmark.policy
+        or candidate.timestamps!=benchmark.timestamps or a[0]!=b[0]):
+        raise ValueError("paired liquidity runs must share data, policy, timestamps and capital")
+    _returns(a)
+    _returns(b)
+    d=tuple(_finite(a1/a0-b1/b0) for a0,a1,b0,b1 in zip(a,a[1:],b,b[1:]))
+    return _bootstrap_differences(d,block_length,resamples,confidence,seed)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aureon-research"
-version = "0.1.0a1"
+version = "0.2.0a1"
 description = "Reproducible quantitative research experiments"
 requires-python = ">=3.11"
 dependencies = []

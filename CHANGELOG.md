@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-alpha.1 — local release candidate (unpublished)
+
+- Integrated exact-rational liquidity with chronological evaluation, statistics and receipt replay.
+- Optimized rolling signals and single-pass receipt reconstruction; expanded bounded liquidity replay to 256 bars.
+- Added canonical synthetic provenance, offline historical archives, four provider CSV profiles, bounded ZIP preservation and explicit session diagnostics. Historical financial admission remains blocked.
+- Added EMA, simple rolling RSI, Donchian, momentum, mean reversion and volatility-filtered trend; frozen cross-family selection.
+- Added separately funded multi-asset sleeves, descriptive regime labels, fixed cost stress and paired bootstrap, and an integrated offline dashboard.
+- Expanded packaging checks and synthetic regression coverage.
+
+Small real provider samples validated locally in quarantine (Binance Vision and Alpha Vantage demo); no third-party data distributed. No live runtime, authenticated market availability, broad redistribution rights verification, shared-cash rebalancing or empirical performance claims. Hosted CI and maintainer publication review remain pending.
+
 ## 0.1.0-alpha.1 — published 2026-11-28
 
 - Single-asset long/cash reference accounting and next-close execution.

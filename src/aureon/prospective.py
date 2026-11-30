@@ -6,6 +6,7 @@ from fractions import Fraction
 import re
 from .data import Candle, CandleSeries, validate_candles
 from .engine import _decimal, Trade
+from .strategies import NAMES, SEMANTICS_VERSION
 from .backtest import Strategy, backtest, compare
 from .evaluation import _validated, _hash, _decimal_text, _interval_us, dataset_digest
 
@@ -25,13 +26,16 @@ class Plan:
     digest: str
 
 def _plan_digest(p):
-    return _hash({"schema":"aureon-synthetic-prospective-v1",
+    payload={"schema":"aureon-synthetic-prospective-v1",
                   "strategy":[p.strategy.name,p.strategy.window],
                   "instrument":p.instrument,"source":p.source,
                   "interval_us":_interval_us(p.interval),"start":p.start.isoformat(),
                   "horizon":p.horizon,"cash":_decimal_text(p.initial_cash),
                   "fee":_decimal_text(p.fee_rate),"history":p.historical_digest,
-                  "policy":"fresh_cash;next_close;modeled_arrival_at_close;no_compounding"})
+                  "policy":"fresh_cash;next_close;modeled_arrival_at_close;no_compounding"}
+    if p.strategy.name in NAMES:
+        payload["strategy_semantics"]=SEMANTICS_VERSION
+    return _hash(payload)
 
 def freeze_plan(history: CandleSeries, strategy: Strategy, *,
                 initial_cash="1000", fee_rate="0.001") -> Plan:
@@ -40,7 +44,7 @@ def freeze_plan(history: CandleSeries, strategy: Strategy, *,
     if type(strategy) is not Strategy:
         raise TypeError("built-in strategy required")
     n=len(h.candles)
-    if not max(2,strategy.window+1) <= n <= MAX_BARS:
+    if not max(2,strategy.window+(2 if strategy.name=="vol_trend" else 1)) <= n <= MAX_BARS:
         raise ValueError("unsupported reference horizon")
     cash,rate=_decimal(initial_cash),_decimal(fee_rate)
     if cash <= 0 or not 0 <= rate < 1:
@@ -61,7 +65,7 @@ def _check_plan(p, expected_digest):
     if type(p.strategy) is not Strategy or type(p.horizon) is not int:
         raise ValueError("invalid plan types")
     Strategy(p.strategy.name,p.strategy.window)
-    if not max(2,p.strategy.window+1) <= p.horizon <= MAX_BARS:
+    if not max(2,p.strategy.window+(2 if p.strategy.name=="vol_trend" else 1)) <= p.horizon <= MAX_BARS:
         raise ValueError("invalid horizon")
     if not _utc_datetime(p.start) or type(p.interval) is not timedelta or p.interval <= timedelta(0):
         raise ValueError("invalid plan chronology")
